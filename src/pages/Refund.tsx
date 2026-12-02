@@ -1,10 +1,13 @@
+import React, { useState } from "react"
+import { useNavigate, useParams } from "react-router"
+
 import { Input } from "../componentes/Input"
 import { Select } from "../componentes/Select"
-import { CATEGORIES, CATEGORIES_KEYS } from "../utils/categories"
-import React, { useState } from "react"
 import { Upload } from "../componentes/Upload"
 import { Button } from "../componentes/Button"
-import { useNavigate } from "react-router"
+
+import { CATEGORIES, CATEGORIES_KEYS } from "../utils/categories"
+import fileSvg from "../assets/file.svg"
 
 export function Refund(){
     const [name, setName] = useState("")
@@ -14,16 +17,21 @@ export function Refund(){
     const [filename, setFilename] = useState< File | null >(null)
 
     const navigate = useNavigate()
+    const params = useParams<{id: string}>()
+    
 
     function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
 
+        if(params.id){
+            return navigate(-1)
+        }
         console.log(name, amount, category, filename)
         navigate("/confirm", { state: {fromSubmit: true} })
     }
 
     return (
-        <form onSubmit={onSubmit} className="bg-gray-500 w-full rounded-xl flex flex-col p-10 gap-6 lg:min-w-lg">
+        <form onSubmit={onSubmit} className="bg-gray-500 w-full rounded-xl flex flex-col p-10 gap-6 lg:min-w-lg" >
             <header>
                 <h1 className="text-xl font-bold text-gray-100">Solicitação de reembolso</h1>
                 
@@ -35,6 +43,7 @@ export function Refund(){
                 legend="Nome da solicitação"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                disabled={!!params.id}
             >
             </Input>
 
@@ -44,6 +53,7 @@ export function Refund(){
                     legend="Categoria" 
                     value={category} 
                     onChange={(e) => setCategory(e.target.value)}
+                    disabled={!!params.id}
                 >
                     {
                         CATEGORIES_KEYS.map((category) => (
@@ -57,16 +67,28 @@ export function Refund(){
                     required
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
+                    disabled={!!params.id}
                 ></Input>
 
             </div>
 
-            <Upload 
-                filename={filename && filename.name}
-                onChange={(e) => e.target.files && setFilename(e.target.files[0])}
-            ></Upload>
+            {
+                params.id ? (
+                    <a href="" target="_blank" className="text-sm text-green-100 font-semibold flex items-center justify-center gap-2 my-6 hover:opacity-70 transition ease-linear">
+                        <img src={fileSvg} alt="Ícone de arquivo" />
+                        Abrir comprovante
+                    </a> 
+                ) : (
+                    <Upload 
+                        filename={filename && filename.name}
+                        onChange={(e) => e.target.files && setFilename(e.target.files[0])}
+                    ></Upload>
+                )
+            }
 
-            <Button type="submit" isLoading={isLoading}>Enviar</Button>
+            
+
+            <Button type="submit" isLoading={isLoading}>{ params.id ? "Voltar" : "Enviar"}</Button>
 
         </form>
     )
